@@ -1,0 +1,11 @@
+# HB Windows 2000
+
+Native Windows 2000 development and retro software.
+
+- [Time Warp 2000](apps/Time_Warp_2000/) - BASIC, PILOT and Logo IDE.
+- [TesseraGrid Classic](apps/TesseraGrid_Windows2000/) - Windows 2000 port of the LLC's TesseraGrid project.
+- [HB Guest Agent](tools/HB_Guest_Agent/) - local serial development link.
+
+Target: Windows 2000 Professional SP4, 32-bit x86, Visual C++ 6.0 and native Win32. Development previews; see individual build and test notes.
+
+No Microsoft installation media, VM disks, backups or private research.
