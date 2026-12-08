@@ -1,7 +1,7 @@
 #include "../src/engine.h"
 #include <iostream>
-#include <cmath>
-#include <cstdlib>
+#include <math.h>
+#include <stdlib.h>
 struct TestHost : tw::Host {
     std::string output, answer;
     bool cancel;
@@ -16,7 +16,7 @@ struct TestHost : tw::Host {
 void check(bool b, const char *s) {
     if (!b) {
         std::cerr << "FAIL: " << s << "\n";
-        std::exit(1);
+        ::exit(1);
     }
 }
 int main() {
@@ -48,8 +48,8 @@ int main() {
     r = tw::run(tw::PILOT, "U:A=2\nC:B=*A*+3\nJ(B=5):OK\nT:Wrong\nL:OK\nT:*B*\nEND", h);
     check(r.ok && h.output == "5\n", "PILOT conditional jump");
     r = tw::run(tw::LOGO, "REPEAT 4 [\n FD 40 RT 90\n]", h);
-    check(r.ok && r.drawing.size() == 4 && std::fabs(r.drawing.back().x2) < 1e-8 &&
-              std::fabs(r.drawing.back().y2) < 1e-8,
+    check(r.ok && r.drawing.size() == 4 && ::fabs(r.drawing.back().x2) < 1e-8 &&
+              ::fabs(r.drawing.back().y2) < 1e-8,
           "Logo square");
     r = tw::run(tw::LOGO, "PU FD 10 PD REPEAT 2 [REPEAT 2 [FD 10 RT 90]]", h);
     check(r.ok && r.drawing.size() == 4, "nested Logo and pen");
@@ -62,4 +62,5 @@ int main() {
     r = tw::run(tw::BASIC, "10 GOTO 10", h);
     check(!r.ok && r.error.find("Instruction limit") != std::string::npos, "runaway guard");
     std::cout << "14 engine checks passed\n";
+    return 0;
 }

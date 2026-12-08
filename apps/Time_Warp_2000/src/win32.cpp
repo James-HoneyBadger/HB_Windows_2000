@@ -146,7 +146,7 @@ void replaceCode(const std::string &s) {
 void newFile() {
     if (!confirmDiscard())
         return;
-    path.clear();
+    path.erase();
     replaceCode("");
     SetFocus(editor);
     setStatus("Ready");
@@ -198,7 +198,7 @@ void openFile() {
 struct InputData {
     std::string prompt, answer;
 };
-INT_PTR CALLBACK inputProc(HWND w, UINT msg, WPARAM wp, LPARAM lp) {
+BOOL CALLBACK inputProc(HWND w, UINT msg, WPARAM wp, LPARAM lp) {
     if (msg == WM_INITDIALOG) {
         SetWindowLongA(w, DWL_USER, (LONG)lp);
         InputData *data = (InputData *)lp;
@@ -272,8 +272,8 @@ void run() {
     running = false;
     EnableWindow(editor, TRUE);
     EnableWindow(language, TRUE);
-    for (int i = 0; i < 4; ++i)
-        EnableWindow(buttons[i], TRUE);
+    for (int j = 0; j < 4; ++j)
+        EnableWindow(buttons[j], TRUE);
     EnableWindow(buttons[4], FALSE);
     setStatus(r.ok ? "Ready" : (stop ? "Stopped" : "Error"));
 }
@@ -355,8 +355,8 @@ LRESULT CALLBACK mainProc(HWND w, UINT msg, WPARAM wp, LPARAM lp) {
             buttons[i] = child("BUTTON", labels[i], BS_PUSHBUTTON, 0, ids[i]);
         EnableWindow(buttons[4], FALSE);
         language = child("COMBOBOX", "", CBS_DROPDOWNLIST | WS_VSCROLL, 0, ID_LANG);
-        for (int i = 0; i < 3; ++i)
-            SendMessageA(language, CB_ADDSTRING, 0, (LPARAM)names[i]);
+        for (int j = 0; j < 3; ++j)
+            SendMessageA(language, CB_ADDSTRING, 0, (LPARAM)names[j]);
         SendMessage(language, CB_SETCURSEL, 0, 0);
         editor = child("EDIT", "",
                        ES_MULTILINE | ES_AUTOVSCROLL | ES_AUTOHSCROLL | WS_VSCROLL | WS_HSCROLL |

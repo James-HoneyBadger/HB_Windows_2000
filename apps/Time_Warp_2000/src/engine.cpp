@@ -2,9 +2,9 @@
 #include <map>
 #include <sstream>
 #include <stdexcept>
-#include <cstdlib>
-#include <cmath>
-#include <cctype>
+#include <stdlib.h>
+#include <math.h>
+#include <ctype.h>
 #include <algorithm>
 
 namespace tw {
@@ -17,7 +17,7 @@ S trim(const S &s) {
 }
 S upper(S s) {
     for (size_t i = 0; i < s.size(); ++i)
-        s[i] = char(std::toupper((unsigned char)s[i]));
+        s[i] = char(::toupper((unsigned char)s[i]));
     return s;
 }
 S number(double n) {
@@ -30,17 +30,17 @@ void fail(const S &s) { throw std::runtime_error(s); }
 bool starts(const S &s, const S &word) {
     S u = upper(s);
     return u == word || (u.size() > word.size() && u.compare(0, word.size(), word) == 0 &&
-                         std::isspace((unsigned char)u[word.size()]));
+                         ::isspace((unsigned char)u[word.size()]));
 }
 S rest(const S &s) {
     size_t p = s.find_first_of(" \t");
     return p == S::npos ? S() : trim(s.substr(p));
 }
 bool name(const S &s) {
-    if (s.empty() || !(std::isalpha((unsigned char)s[0]) || s[0] == '_'))
+    if (s.empty() || !(::isalpha((unsigned char)s[0]) || s[0] == '_'))
         return false;
     for (size_t i = 1; i < s.size(); ++i)
-        if (!std::isalnum((unsigned char)s[i]) && s[i] != '_' &&
+        if (!::isalnum((unsigned char)s[i]) && s[i] != '_' &&
             !(s[i] == '$' && i + 1 == s.size()))
             return false;
     return true;
@@ -67,7 +67,7 @@ struct Expr {
     unsigned depth;
     Expr(const S &t, Vars &vars) : s(t), p(0), v(vars), depth(0) {}
     void ws() {
-        while (p < s.size() && std::isspace((unsigned char)s[p]))
+        while (p < s.size() && ::isspace((unsigned char)s[p]))
             ++p;
     }
     bool take(const S &t) {
@@ -97,10 +97,10 @@ struct Expr {
                 fail("Unclosed string");
             r = Value(s.substr(p, q - p));
             p = q + 1;
-        } else if (p < s.size() && (std::isdigit((unsigned char)s[p]) || s[p] == '.')) {
+        } else if (p < s.size() && (::isdigit((unsigned char)s[p]) || s[p] == '.')) {
             char *end = 0;
             const char *b = s.c_str() + p;
-            double d = std::strtod(b, &end);
+            double d = ::strtod(b, &end);
             if (end == b)
                 fail("Bad number");
             p += end - b;
@@ -110,7 +110,7 @@ struct Expr {
             ws();
             size_t a = p;
             while (p < s.size() &&
-                   (std::isalnum((unsigned char)s[p]) || s[p] == '_' || s[p] == '$'))
+                   (::isalnum((unsigned char)s[p]) || s[p] == '_' || s[p] == '$'))
                 ++p;
             S id = upper(s.substr(a, p - a));
             if (!name(id))
@@ -122,11 +122,11 @@ struct Expr {
                 if (!take(")"))
                     fail("Expected )");
                 if (id == "INT")
-                    r = Value(std::floor(arg.num()));
+                    r = Value(::floor(arg.num()));
                 else if (id == "ABS")
-                    r = Value(std::fabs(arg.num()));
+                    r = Value(::fabs(arg.num()));
                 else if (id == "RND")
-                    r = Value(double(std::rand()) / (double(RAND_MAX) + 1.0));
+                    r = Value(double(::rand()) / (double(RAND_MAX) + 1.0));
                 else if (id == "LEN")
                     r = Value(double(arg.str().size()));
                 else
@@ -275,7 +275,7 @@ struct VM {
             S label;
             if (lang == BASIC) {
                 size_t k = s.find_first_not_of("0123456789");
-                if (k != S::npos && k > 0 && std::isspace((unsigned char)s[k])) {
+                if (k != S::npos && k > 0 && ::isspace((unsigned char)s[k])) {
                     label = s.substr(0, k);
                     s = trim(s.substr(k));
                 }
@@ -288,7 +288,9 @@ struct VM {
                     fail("Duplicate label: " + label);
                 labels[label] = rows.size();
             }
-            Row row = {s, n};
+            Row row;
+            row.code = s;
+            row.physical = n;
             rows.push_back(row);
         }
     }
@@ -312,7 +314,7 @@ struct VM {
         if (!host.input(prompt, answer))
             fail("Input cancelled");
         char *e = 0;
-        double d = std::strtod(answer.c_str(), &e);
+        double d = ::strtod(answer.c_str(), &e);
         vars[key] =
             (!answer.empty() && e != answer.c_str() && *e == 0 && key[key.size() - 1] != '$')
                 ? Value(d)
@@ -434,7 +436,11 @@ struct VM {
                     fail("FOR without NEXT");
                 return;
             }
-            Loop l = {id, end, step, pc};
+            Loop l;
+            l.var = id;
+            l.end = end;
+            l.step = step;
+            l.pc = pc;
             loops.push_back(l);
             return;
         }
@@ -513,7 +519,7 @@ struct VM {
         fail("Unknown PILOT command: " + op);
     }
     void move(double nx, double ny) {
-        if (std::fabs(nx) > 1000000 || std::fabs(ny) > 1000000)
+        if (::fabs(nx) > 1000000 || ::fabs(ny) > 1000000)
             fail("Turtle out of range");
         if (pen) {
             Line l = {x, y, nx, ny, color};
@@ -538,10 +544,10 @@ struct VM {
                 comment = true;
                 c = ' ';
             }
-            if (std::isspace((unsigned char)c) || c == '[' || c == ']') {
+            if (::isspace((unsigned char)c) || c == '[' || c == ']') {
                 if (!word.empty()) {
                     t.push_back(word);
-                    word.clear();
+                    word.erase();
                 }
                 if (c == '[' || c == ']')
                     t.push_back(S(1, c));
@@ -565,7 +571,7 @@ struct VM {
             S op = upper(t[i++]);
             if (op == "REPEAT") {
                 double n = arg(t, i, end);
-                if (n < 0 || n > 10000 || n != std::floor(n))
+                if (n < 0 || n > 10000 || n != ::floor(n))
                     fail("Bad REPEAT count");
                 if (i >= end || t[i++] != "[")
                     fail("Expected [");
@@ -590,10 +596,10 @@ struct VM {
                 if (op == "BK" || op == "BACK" || op == "BACKWARD")
                     d = -d;
                 double radians = heading * 3.141592653589793 / 180;
-                move(x + d * std::cos(radians), y - d * std::sin(radians));
+                move(x + d * ::cos(radians), y - d * ::sin(radians));
             } else if (op == "RT" || op == "RIGHT" || op == "LT" || op == "LEFT") {
                 double d = arg(t, i, end);
-                heading = std::fmod(heading + (op == "RT" || op == "RIGHT" ? d : -d), 360.0);
+                heading = ::fmod(heading + (op == "RT" || op == "RIGHT" ? d : -d), 360.0);
             } else if (op == "PU" || op == "PENUP")
                 pen = false;
             else if (op == "PD" || op == "PENDOWN")
