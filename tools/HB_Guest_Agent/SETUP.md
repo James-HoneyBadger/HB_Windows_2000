@@ -1,17 +1,28 @@
 # Guest setup
 
-Use the Windows 2000 development VM, with a guest backup and networking disabled. Shut down normally before adding a serial port in UTM. Add a serial device (ISA COM1), host pseudo-TTY mode. Do not use TCP mode. Boot and mount the HBGuest bootstrap ISO in its CD drive.
+## UTM
+Shut down the selected VM normally before adding a serial device. In its settings, add a serial device using host pseudo-TTY mode, not TCP. For PC guests select an ISA serial port (COM1). ARM machines require a compatible virtual UART and guest driver. Use a private PTY and a dedicated development VM; keep legacy guests offline.
 
-Copy HBGuest.exe to the guest (for example C:\Development\HBGuest.exe). Open a Visual C++ 6.0 command prompt and run it manually. The agent creates C:\HBDEV. No auto-start or elevated account required.
+Boot the guest. Obtain the host serial PTY address from UTM's serial port settings or scripting interface. Do not share it with a terminal or another client.
 
-Get the UTM serial port's host PTY address from its serial settings/AppleScript interface; use the Mac client with --port /dev/tty... . Ensure no other program holds the serial connection.
+## Windows 2000
+Mount the HBGuest bootstrap ISO and copy HBGuest.exe to a writable folder. Run it interactively from a development command prompt (e.g. VC6); it uses COM1 at 115200 8N1 and C:\HBDEV. It creates the workspace if missing.
 
+## Linux/BSD/macOS
+Copy guests/posix.py into the guest. Use Python 3.8+ and an unprivileged account with access to an unused serial device. Ensure no getty or console uses that device.
+
+    python3 posix.py --root ~/HBDEV --port /dev/ttyS0
+
+The actual device name varies by guest and virtual hardware. A dedicated stdio connection is also supported for testing.
+
+## Host
     python3 tools/hbguest.py --port /dev/tty... ping
+    python3 tools/hbguest.py --port /dev/tty... info
     python3 tools/hbguest.py --port /dev/tty... put local.txt sample.txt
     python3 tools/hbguest.py --port /dev/tty... get sample.txt roundtrip.txt
 
-Transfer a reviewed project's source and build-vc6.bat/test-vc6.bat to C:\HBDEV, preserving relative paths. Use build or test to invoke that project's scripts. They must be noninteractive, return a meaningful errorlevel and use relative paths. Current LAUNCH is specific to Time Warp 2000. Select other projects manually; do not mix unrelated source trees.
+Transfer one reviewed project into its guest workspace. Provide hb-build.bat, hb-test.bat and hb-launch.bat (Windows), or hb-build.sh, hb-test.sh and hb-launch.sh (POSIX). The Windows backend also recognizes build-vc6.bat and test-vc6.bat for older projects. Scripts must be noninteractive and return meaningful exit codes. Use build, test, launch, status, get hb-build.log LOGFILE and quit as appropriate. Collect STATUS after launch before running another task.
 
-Security: anyone controlling the local serial link can upload or overwrite workspace files, including build scripts, and execute those scripts with the agent's user permissions. This is a trusted local development link, not a sandbox or an authenticated remote administration service. Restrict access to the host PTY and keep the VM isolated. Do not share the agent's port, run it as a service, or use it on production systems. Workspace path validation rejects traversal and junctions; it does not protect against concurrent guest-side modifications, hostile build scripts or an adversary with guest filesystem access. Stop the agent with QUIT or Ctrl+C when not needed. A stale HBUPLOAD.TMP after an interrupted process must be reviewed and removed manually before restarting transfers.
+Security: the trusted host can overwrite workspace files and execute project scripts with the guest user's permissions. This is not an authenticated service or sandbox. No network listener, auto-start or elevation. Restrict access to the PTY; do not run as root or on production systems. Path validation rejects traversal, device names and symlinks/junctions, but is not a defense against concurrent guest filesystem changes or hostile scripts. Windows uses a fixed upload temporary file; review and remove a stale HBUPLOAD.TMP after an interrupted process before restarting transfers.
 
-Status: host protocol tests and cross-compiled executable only; no guest session established.
+Status: live host PTY tests and PE inspection only; guest installation and VM-to-host transport are not verified.

@@ -301,12 +301,19 @@ static void run(const char *which) {
         return;
     }
     if (equal(which, "BUILD"))
-        script = "build-vc6.bat";
+        script = "hb-build.bat";
     else if (equal(which, "TEST"))
-        script = "test-vc6.bat";
+        script = "hb-test.bat";
+    else if (equal(which, "LAUNCH"))
+        script = "hb-launch.bat";
     else {
-        answer("ERR expected BUILD or TEST");
+        answer("ERR expected BUILD, TEST or LAUNCH");
         return;
+    }
+    /* Older Time Warp workspaces use these two build script names. */
+    if (equal(which, "BUILD") || equal(which, "TEST")) {
+        if (safe_path(script, path, 0) && GetFileAttributesA(path) == INVALID_FILE_ATTRIBUTES)
+            script = equal(which, "BUILD") ? "build-vc6.bat" : "test-vc6.bat";
     }
     if (!safe_path(script, path, 0) || GetFileAttributesA(path) == INVALID_FILE_ATTRIBUTES) {
         answer("ERR missing script");
@@ -338,7 +345,7 @@ static void run(const char *which) {
     si.hStdOutput = log;
     si.hStdError = log;
     si.hStdInput = in;
-    /* Only the two project build scripts are executable through this protocol. */
+    /* Only the selected project scripts are executable through this protocol. */
     copy(cmd, "C:\\WINNT\\system32\\cmd.exe /d /c ");
     copy(cmd + length(cmd), script);
     if (!CreateProcessA("C:\\WINNT\\system32\\cmd.exe", cmd, 0, 0, 1, CREATE_NO_WINDOW, 0, ROOT,
@@ -354,34 +361,12 @@ static void run(const char *which) {
     child = pi.hProcess;
     answer("OK");
 }
-static void launch(void) {
-    STARTUPINFOA si;
-    PROCESS_INFORMATION pi;
-    char path[260], cmd[260];
-    if (child || upload != INVALID_HANDLE_VALUE) {
-        answer("ERR busy");
-        return;
-    }
-    if (!safe_path("build/TimeWarp2000.exe", path, 0)) {
-        answer("ERR executable path");
-        return;
-    }
-    zero(&si, sizeof(si));
-    zero(&pi, sizeof(pi));
-    si.cb = sizeof(si);
-    copy(cmd, path);
-    if (!CreateProcessA(path, cmd, 0, 0, 0, 0, 0, ROOT, &si, &pi)) {
-        answer("ERR launch");
-        return;
-    }
-    CloseHandle(pi.hThread);
-    CloseHandle(pi.hProcess);
-    answer("OK");
-}
 static int dispatch(char *s) {
     char *p = s, *op = word(&p);
     if (equal(op, "PING") && !*p)
         answer("HBGA/1");
+    else if (equal(op, "INFO") && !*p)
+        answer("INFO WIN32 PUT GET BUILD TEST LAUNCH");
     else if (equal(op, "PUT")) {
         if (child)
             answer("ERR busy");
@@ -401,7 +386,7 @@ static int dispatch(char *s) {
     else if (equal(op, "STATUS") && !*p)
         status();
     else if (equal(op, "LAUNCH") && !*p)
-        launch();
+        run("LAUNCH");
     else if (equal(op, "QUIT") && !*p) {
         if (child) {
             answer("ERR build active");
