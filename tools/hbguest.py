@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local serial client for the Windows 2000 development workspace."""
+"""Shared HBGA/1 local serial client."""
 import argparse
 import os
 from pathlib import Path
@@ -108,7 +108,7 @@ def build(link, kind):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--port", required=True, help="UTM host PTY (not a network socket)")
-    p.add_argument("action", choices=["ping", "put", "get", "build", "test", "launch", "abort", "status", "quit"])
+    p.add_argument("action", choices=["ping", "info", "put", "get", "build", "test", "launch", "abort", "status", "quit"])
     p.add_argument("paths", nargs="*")
     a = p.parse_args()
     count = 2 if a.action in ("put", "get") else 0

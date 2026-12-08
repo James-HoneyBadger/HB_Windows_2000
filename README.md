@@ -1,9 +1,12 @@
 # HB Guest Agent
 
-A small native Windows 2000 console program for transferring development files and running build scripts from a Mac over an emulated COM1 serial port. No TCP listener, guest networking, service installation or modern runtime.
+A local development bridge for UTM and other emulators with a guest serial port. One host client, a small common protocol, and separate guest backends.
 
-The agent runs interactively under the guest user's account. Use only a private host PTY, not TCP serial forwarding. Start it from a VC6 command prompt so compiler environment variables are inherited. Its file commands work under C:\HBDEV; BUILD and TEST invoke the corresponding workspace batch files. LAUNCH starts the Time Warp 2000 executable.
+- Win32: native x86 executable targeting Windows 2000.
+- POSIX: Python 3.8+ backend for Linux, BSD and macOS.
 
-Run make on a Mac with LLVM and lld-link; make test checks the host client against a simulated peer. The PE32 build is not yet qualified inside Windows 2000.
+Transfer files, run project build/test/launch scripts and retrieve logs and exit codes. No guest network connection is needed. Use a private host PTY.
 
-See SETUP.md for the one-time guest setup and limitations.
+Build the Windows executable on a Mac with LLVM and lld-link using make. Run make test for client and live POSIX pseudo-terminal tests. See [setup](SETUP.md) and [protocol](PROTOCOL.md).
+
+Actual Windows 2000 and other UTM guest qualification is pending. MIT licensed.
