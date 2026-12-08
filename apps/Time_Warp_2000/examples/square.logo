@@ -1,0 +1,5 @@
+; Draw a square
+CLEARSCREEN
+REPEAT 4 [
+  FD 80 RT 90
+]

@@ -1,0 +1,5 @@
+U:NAME=Alice
+T:Hello *NAME*!
+C:N=2+3
+T:Two plus three is *N*.
+END
